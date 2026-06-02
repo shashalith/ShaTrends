@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -97,9 +98,10 @@ public class OrderService {
     }
 
     private OrderDto convertToDto(Order order) {
-        List<OrderItemDto> itemDtos = order.getItems().stream()
-                .map(this::convertOrderItemToDto)
-                .collect(Collectors.toList());
+        List<OrderItemDto> itemDtos = order.getItems() == null ? new ArrayList<>() :
+                order.getItems().stream()
+                        .map(this::convertOrderItemToDto)
+                        .collect(Collectors.toList());
 
         return new OrderDto(
                 order.getId(),
@@ -133,7 +135,27 @@ public class OrderService {
         order.setBillingAddress(convertDtoToAddress(dto.getBillingAddress()));
         order.setEstimatedDelivery(dto.getEstimatedDelivery());
         order.setTrackingNumber(dto.getTrackingNumber());
+
+        List<OrderItem> items = dto.getItems() == null ? new ArrayList<>() :
+                dto.getItems().stream()
+                        .map(itemDto -> convertDtoToOrderItem(itemDto, order))
+                        .collect(Collectors.toList());
+        order.setItems(items);
+
         return order;
+    }
+
+    private OrderItem convertDtoToOrderItem(OrderItemDto dto, Order order) {
+        OrderItem item = new OrderItem();
+        item.setProductId(dto.getProductId());
+        item.setProductName(dto.getProductName());
+        item.setProductImage(dto.getProductImage());
+        item.setQuantity(dto.getQuantity());
+        item.setPrice(dto.getPrice());
+        item.setSize(dto.getSize());
+        item.setColor(dto.getColor());
+        item.setOrder(order);
+        return item;
     }
 
     private OrderItemDto convertOrderItemToDto(OrderItem item) {
