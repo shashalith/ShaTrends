@@ -15,8 +15,8 @@ public class DataInitializer implements CommandLineRunner {
     private final ProductRepository productRepository;
 
     @Override
+    @SuppressWarnings("null")
     public void run(String... args) {
-        @SuppressWarnings("null")
         if (productRepository.count() == 0) {
             productRepository.saveAll(Arrays.asList(
                 createProduct("Men's Kurta", 1999.0, "assets/images/kurta.svg", 
