@@ -1,0 +1,73 @@
+<div class="buy-options-page">
+  <div class="buy-options-card" *ngIf="product; else missingProduct">
+    <div class="summary-header">
+      <div>
+        <h2>Buy Options</h2>
+        <p class="summary-subtitle">Choose your payment method and confirm the order.</p>
+      </div>
+      <button class="back-btn" type="button" (click)="goBack()">← Back to Shop</button>
+    </div>
+
+    <div class="product-summary">
+      <img [src]="product.image" [alt]="product.name" class="summary-image">
+      <div class="summary-details">
+        <h3>{{ product.name }}</h3>
+        <p class="summary-category">{{ product.category }}</p>
+        <p class="summary-price">₹{{ product.price }}</p>
+        <p class="summary-stock" [class.low-stock]="product.stock && product.stock < 5">
+          {{ product.stock ? (product.stock < 5 ? 'Low stock' : 'In stock') : 'Out of stock' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="order-options">
+      <div class="option-block">
+        <label>Selected Size</label>
+        <select [(ngModel)]="size">
+          <option *ngFor="let sizeOption of product.sizes" [value]="sizeOption">{{ sizeOption }}</option>
+        </select>
+      </div>
+
+      <div class="option-block">
+        <label>Selected Color</label>
+        <select [(ngModel)]="color">
+          <option *ngFor="let colorOption of product.colors" [value]="colorOption">{{ colorOption }}</option>
+        </select>
+      </div>
+
+      <div class="option-block">
+        <label>Quantity</label>
+        <input type="number" [(ngModel)]="quantity" min="1" [max]="maxQuantity">
+      </div>
+
+      <div class="option-block">
+        <label>Payment Method</label>
+        <div class="buy-options-list">
+          <button
+            *ngFor="let option of buyOptions"
+            type="button"
+            class="buy-option-btn"
+            [class.active]="selectedBuyOption === option"
+            (click)="selectedBuyOption = option">
+            {{ option }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="confirm-btn" type="button" (click)="confirmPurchase()">Confirm Purchase</button>
+      <button class="cancel-btn" type="button" (click)="goBack()">Cancel</button>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+  </div>
+
+  <ng-template #missingProduct>
+    <div class="buy-options-card empty-state">
+      <h2>Product not found</h2>
+      <p>There was a problem loading your product. Please return to the shop and try again.</p>
+      <button class="confirm-btn" type="button" (click)="goBack()">Back to Shop</button>
+    </div>
+  </ng-template>
+</div>

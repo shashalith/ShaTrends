@@ -1,0 +1,57 @@
+<header class="header">
+  <div class="header-container">
+    <div class="logo">
+      <h1>SHA<span>TRENDS</span></h1>
+    </div>
+
+    <nav class="nav" [class.open]="isMenuOpen">
+      <ul>
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/collections">Collections</a></li>
+        <li><a routerLink="/about">About</a></li>
+        <li><a routerLink="/contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <div class="search-bar">
+        <input type="text" placeholder="Search products...">
+        <button>🔍</button>
+      </div>
+      <a routerLink="/cart" class="cart-icon">
+        🛒
+        <span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      </a>
+      <div class="account-dropdown">
+        <button class="account-icon" (click)="toggleAccountDropdown()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+        <div class="dropdown-menu" [class.show]="isAccountDropdownOpen">
+          <ng-container *ngIf="!isAuthenticated">
+            <a routerLink="/login" class="dropdown-item" (click)="closeAccountDropdown()">Login</a>
+            <a routerLink="/register" class="dropdown-item" (click)="closeAccountDropdown()">Register</a>
+            <div class="dropdown-divider"></div>
+          </ng-container>
+
+          <ng-container *ngIf="isAuthenticated">
+            <div class="dropdown-header">Hello, {{ currentUserName }}</div>
+            <a routerLink="/account" class="dropdown-item" (click)="closeAccountDropdown()">My Account</a>
+            <a routerLink="/orders" class="dropdown-item" (click)="closeAccountDropdown()">Orders</a>
+            <a routerLink="/wishlist" class="dropdown-item" (click)="closeAccountDropdown()">Wishlist</a>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item logout-button" (click)="logout()">Logout</button>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <button class="menu-toggle" (click)="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>

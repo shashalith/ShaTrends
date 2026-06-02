@@ -1,0 +1,30 @@
+<section class="hero-carousel" (mouseenter)="stopAutoSlide()" (mouseleave)="startAutoSlide()">
+  <div class="carousel-container">
+    <div class="carousel-track" [style.transform]="'translateX(-' + currentIndex * 100 + '%)'">
+      <div class="carousel-slide" *ngFor="let slide of slides">
+        <div class="slide-image" [style.backgroundImage]="'url(' + slide.image + ')'"></div>
+        <div class="slide-content">
+          <h1>{{ slide.title }}</h1>
+          <p>{{ slide.subtitle }}</p>
+          <button class="cta-button" routerLink="{{ slide.link }}">{{ slide.cta }}</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="carousel-nav carousel-prev" (click)="prevSlide(); onSlideChange()">
+      <span>‹</span>
+    </button>
+    <button class="carousel-nav carousel-next" (click)="nextSlide(); onSlideChange()">
+      <span>›</span>
+    </button>
+
+    <div class="carousel-indicators">
+      <button
+        *ngFor="let slide of slides; let i = index"
+        class="indicator"
+        [class.active]="i === currentIndex"
+        (click)="goToSlide(i); onSlideChange()"
+      ></button>
+    </div>
+  </div>
+</section>

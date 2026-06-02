@@ -1,0 +1,262 @@
+<div class="customer-management">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" routerLink="/admin">
+        <span class="back-icon">←</span>
+        Back to Dashboard
+      </button>
+      <h1>Customer Management</h1>
+      <p>Manage customer accounts and view analytics</p>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-secondary" (click)="exportCustomers()">
+        <span class="btn-icon">📊</span>
+        Export Customers
+      </button>
+    </div>
+  </div>
+
+  <!-- Customer Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon total-icon">👥</div>
+      <div class="stat-content">
+        <h3>{{ getCustomerStats().total }}</h3>
+        <p>Total Customers</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon active-icon">✅</div>
+      <div class="stat-content">
+        <h3>{{ getCustomerStats().active }}</h3>
+        <p>Active</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon inactive-icon">⏸️</div>
+      <div class="stat-content">
+        <h3>{{ getCustomerStats().inactive }}</h3>
+        <p>Inactive</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon banned-icon">🚫</div>
+      <div class="stat-content">
+        <h3>{{ getCustomerStats().banned }}</h3>
+        <p>Banned</p>
+      </div>
+    </div>
+    <div class="stat-card revenue-card">
+      <div class="stat-icon revenue-icon">💰</div>
+      <div class="stat-content">
+        <h3>₹{{ getCustomerStats().totalRevenue }}</h3>
+        <p>Total Revenue</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orders-icon">📦</div>
+      <div class="stat-content">
+        <h3>{{ getCustomerStats().avgOrders }}</h3>
+        <p>Avg Orders/Customer</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search customers..."
+          (input)="onSearchChange($event)"
+          class="search-input">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="filter-controls">
+        <select [(ngModel)]="selectedStatus" (change)="onStatusChange(selectedStatus)" class="filter-select">
+          <option *ngFor="let status of customerStatuses" [value]="status">
+            {{ status === 'All' ? 'All Statuses' : getStatusText(status) }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customers Table -->
+  <div class="customers-table-container">
+    <div *ngIf="isLoading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading customers...</p>
+    </div>
+
+    <div *ngIf="!isLoading && filteredCustomers.length === 0" class="no-data">
+      <p>No customers found matching your criteria.</p>
+    </div>
+
+    <table *ngIf="!isLoading && filteredCustomers.length > 0" class="customers-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Contact</th>
+          <th>Status</th>
+          <th>Orders</th>
+          <th>Total Spent</th>
+          <th>Last Order</th>
+          <th>Member Since</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of filteredCustomers" class="customer-row">
+          <td class="customer-info">
+            <div class="customer-details">
+              <div class="customer-name">{{ customer.firstName }} {{ customer.lastName }}</div>
+              <div class="customer-email">{{ customer.email }}</div>
+            </div>
+          </td>
+          <td class="contact-info">
+            <div class="contact-details">
+              <div class="customer-phone">{{ customer.phone }}</div>
+              <div class="customer-address">{{ customer.addresses[0].city || 'N/A' }}</div>
+            </div>
+          </td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusBadgeClass(customer.status)">
+              {{ getStatusText(customer.status) }}
+            </span>
+          </td>
+          <td class="orders-info">
+            <div class="orders-count">{{ customer.totalOrders }}</div>
+          </td>
+          <td class="spent-info">
+            <div class="total-spent">₹{{ customer.totalSpent }}</div>
+          </td>
+          <td class="last-order">
+            <div class="last-order-info">
+              <div class="last-order-date">
+                {{ getDaysSinceLastOrder(customer.lastOrderAt) }}
+              </div>
+            </div>
+          </td>
+          <td class="member-since">
+            <div class="member-date">{{ customer.createdAt | date:'shortDate' }}</div>
+          </td>
+          <td class="customer-actions">
+            <button class="btn btn-sm btn-primary" (click)="selectCustomer(customer)">
+              View Details
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="deleteCustomer(customer)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Customer Details Modal -->
+  <div *ngIf="isCustomerDetailsOpen && selectedCustomer" class="modal-overlay" (click)="closeCustomerDetails()">
+    <div class="modal-content large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Customer Details - {{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}</h2>
+        <button class="close-btn" (click)="closeCustomerDetails()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="customer-details-grid">
+          <!-- Personal Information -->
+          <div class="detail-section">
+            <h3>Personal Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="label">Name:</span>
+                <span class="value">{{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Email:</span>
+                <span class="value">{{ selectedCustomer.email }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Phone:</span>
+                <span class="value">{{ selectedCustomer.phone }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Status:</span>
+                <span class="status-badge" [ngClass]="getStatusBadgeClass(selectedCustomer.status)">
+                  {{ getStatusText(selectedCustomer.status) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Statistics -->
+          <div class="detail-section">
+            <h3>Account Statistics</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="label">Total Orders:</span>
+                <span class="value">{{ selectedCustomer.totalOrders }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Total Spent:</span>
+                <span class="value">₹{{ selectedCustomer.totalSpent }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Average Order:</span>
+                <span class="value">₹{{ getAverageOrderValue(selectedCustomer) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Member Since:</span>
+                <span class="value">{{ selectedCustomer.createdAt | date:'fullDate' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Addresses -->
+          <div class="detail-section full-width">
+            <h3>Addresses</h3>
+            <div class="addresses-list">
+              <div *ngFor="let address of selectedCustomer.addresses; let i = index" class="address-item">
+                <div class="address-type">Address {{ i + 1 }}</div>
+                <div class="address-text">{{ formatAddress(address) }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Management -->
+          <div class="detail-section full-width">
+            <h3>Status Management</h3>
+            <div class="status-controls">
+              <div class="current-status">
+                <span class="label">Current Status:</span>
+                <span class="status-badge" [ngClass]="getStatusBadgeClass(selectedCustomer.status)">
+                  {{ getStatusText(selectedCustomer.status) }}
+                </span>
+              </div>
+              <div class="status-actions">
+                <label>Update Status:</label>
+                <div class="status-buttons">
+                  <button
+                    *ngFor="let status of ['active', 'inactive', 'banned']"
+                    class="btn btn-sm"
+                    [ngClass]="selectedCustomer.status === status ? 'btn-primary' : 'btn-secondary'"
+                    (click)="updateCustomerStatus(status)"
+                    [disabled]="isLoading">
+                    {{ getStatusText(status) }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeCustomerDetails()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

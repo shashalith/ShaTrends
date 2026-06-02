@@ -1,0 +1,95 @@
+<div class="product-card">
+  <div class="product-image-wrapper">
+    <img [src]="product.image" [alt]="product.name" class="product-image" (error)="onImageError($event)">
+    <div class="product-overlay">
+      <button class="view-btn" [routerLink]="['/product', product.id]">View Details</button>
+    </div>
+    <button class="like-btn" [class.liked]="isLiked" (click)="toggleLike()">
+      {{ isLiked ? '❤️' : '🤍' }}
+    </button>
+    <span class="category-badge">{{ product.category }}</span>
+  </div>
+
+  <div class="product-info">
+    <h3 class="product-name">{{ product.name }}</h3>
+
+    <div class="product-meta">
+      <div class="rating-row">
+        <span class="stars">★ {{ product.rating.toFixed(1) }}</span>
+        <span class="review-count">({{ product.reviews }} reviews)</span>
+      </div>
+      <div class="stock-row">
+        <span class="stock-badge" [class.low-stock]="product.stock > 0 && product.stock < 5">
+          {{ product.stock > 0 ? (product.stock < 5 ? 'Low stock' : 'In stock') : 'Out of stock' }}
+        </span>
+        <span class="delivery-badge" *ngIf="product.price >= 1000">Free shipping</span>
+      </div>
+    </div>
+
+    <div class="related-images">
+      <div class="related-images-label">More Views:</div>
+      <div class="related-images-grid">
+        <img 
+          *ngFor="let img of product.relatedImages" 
+          [src]="img" 
+          [alt]="product.name + ' view'" 
+          class="related-image"
+          (error)="onRelatedImageError($event)"
+          (click)="selectImage(img)">
+      </div>
+    </div>
+
+    <p class="product-description">
+      {{ showFullDescription || product.description.length <= 140 ? product.description : (product.description | slice:0:140) + '...' }}
+    </p>
+    <button class="toggle-description-btn" *ngIf="product.description.length > 140" (click)="toggleDescription()">
+      {{ showFullDescription ? 'Show less' : 'Read more' }}
+    </button>
+
+    <div class="size-options">
+      <span class="option-label">Size:</span>
+      <div class="sizes">
+        <button 
+          *ngFor="let size of product.sizes" 
+          class="size-btn"
+          [class.active]="selectedSize === size"
+          (click)="selectSize(size)">
+          {{ size }}
+        </button>
+      </div>
+    </div>
+
+    <div class="color-options">
+      <span class="option-label">Color:</span>
+      <div class="colors">
+        <button 
+          *ngFor="let color of product.colors" 
+          class="color-btn" 
+          [style.background-color]="color"
+          [class.active]="selectedColor === color"
+          [title]="color"
+          (click)="selectColor(color)">
+        </button>
+      </div>
+    </div>
+
+    <div class="quantity-selector">
+      <span class="option-label">Qty:</span>
+      <div class="qty-controls">
+        <button (click)="quantity = quantity > 1 ? quantity - 1 : 1" class="qty-btn">−</button>
+        <input type="number" [(ngModel)]="quantity" min="1" max="10" class="qty-input">
+        <button (click)="quantity = quantity < 10 ? quantity + 1 : 10" class="qty-btn">+</button>
+      </div>
+    </div>
+
+    <div class="product-footer">
+      <div class="price-section">
+        <span class="price">₹{{ product.price }}</span>
+      </div>
+      <div class="button-group">
+        <button type="button" class="add-to-cart-btn" (click)="addToCart()">Add to Cart</button>
+        <button type="button" class="buy-now-btn" (click)="buyNow()">Buy Now</button>
+      </div>
+    </div>
+  </div>
+</div>

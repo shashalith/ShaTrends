@@ -1,0 +1,186 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join us today and start shopping</p>
+    </div>
+
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+      <!-- Error Display -->
+      <div class="error-message" *ngIf="error$ | async as error">
+        {{ error }}
+      </div>
+
+      <!-- Name Fields -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName" class="form-label">First Name</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            class="form-input"
+            [(ngModel)]="registerData.firstName"
+            required
+            placeholder="Enter your first name"
+            autocomplete="given-name">
+        </div>
+
+        <div class="form-group">
+          <label for="lastName" class="form-label">Last Name</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            class="form-input"
+            [(ngModel)]="registerData.lastName"
+            required
+            placeholder="Enter your last name"
+            autocomplete="family-name">
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-input"
+          [(ngModel)]="registerData.email"
+          required
+          placeholder="Enter your email"
+          autocomplete="email">
+      </div>
+
+      <!-- Phone Field (Optional) -->
+      <div class="form-group">
+        <label for="phone" class="form-label">Phone Number (Optional)</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          class="form-input"
+          [(ngModel)]="registerData.phone"
+          placeholder="Enter your phone number"
+          autocomplete="tel">
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="password-input-container">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            name="password"
+            class="form-input"
+            [(ngModel)]="registerData.password"
+            required
+            placeholder="Create a password"
+            autocomplete="new-password">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility('password')"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+
+        <!-- Password Strength Indicator -->
+        <div class="password-strength" *ngIf="registerData.password">
+          <div class="strength-bar">
+            <div
+              class="strength-fill"
+              [class.weak]="passwordStrength === 'weak'"
+              [class.medium]="passwordStrength === 'medium'"
+              [class.strong]="passwordStrength === 'strong'">
+            </div>
+          </div>
+          <span class="strength-text" [ngClass]="passwordStrength">
+            {{ passwordStrengthText }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Confirm Password Field -->
+      <div class="form-group">
+        <label for="confirmPassword" class="form-label">Confirm Password</label>
+        <div class="password-input-container">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            name="confirmPassword"
+            class="form-input"
+            [(ngModel)]="registerData.confirmPassword"
+            required
+            placeholder="Confirm your password"
+            autocomplete="new-password">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility('confirmPassword')"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+            {{ showConfirmPassword ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+
+        <!-- Password Match Indicator -->
+        <div class="password-match" *ngIf="registerData.confirmPassword">
+          <span class="match-text"
+                [class.match]="registerData.password === registerData.confirmPassword"
+                [class.no-match]="registerData.password !== registerData.confirmPassword">
+            {{ registerData.password === registerData.confirmPassword ? '✓ Passwords match' : '✗ Passwords do not match' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Terms and Conditions -->
+      <div class="form-group">
+        <label class="checkbox-container">
+          <input type="checkbox" name="terms" required>
+          <span class="checkmark"></span>
+          I agree to the <a href="#" class="terms-link">Terms of Service</a> and <a href="#" class="terms-link">Privacy Policy</a>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="auth-button"
+        [disabled]="!isFormValid || (isLoading$ | async)">
+        <span *ngIf="!(isLoading$ | async)">Create Account</span>
+        <span *ngIf="isLoading$ | async" class="loading-spinner">
+          Creating account...
+        </span>
+      </button>
+    </form>
+
+    <!-- Divider -->
+    <div class="auth-divider">
+      <span class="divider-text">OR</span>
+    </div>
+
+    <!-- Social Registration -->
+    <div class="social-login">
+      <button class="social-button google">
+        <span class="social-icon">🔍</span>
+        Sign up with Google
+      </button>
+      <button class="social-button facebook">
+        <span class="social-icon">📘</span>
+        Sign up with Facebook
+      </button>
+    </div>
+
+    <!-- Sign In Link -->
+    <div class="auth-footer">
+      <p class="footer-text">
+        Already have an account?
+        <a routerLink="/login" class="auth-link">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,282 @@
+<div class="stock-management">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" routerLink="/admin">
+        <span class="back-icon">←</span>
+        Back to Dashboard
+      </button>
+      <h1>Stock Management</h1>
+      <p>Monitor and manage your inventory levels</p>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-secondary" (click)="exportStockReport()">
+        <span class="btn-icon">📊</span>
+        Export Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Stock Alerts -->
+  <div class="alerts-section" *ngIf="stockAlerts.length > 0">
+    <h2>Stock Alerts</h2>
+    <div class="alerts-grid">
+      <div *ngFor="let alert of stockAlerts" class="alert-card" [class]="alert.alertType">
+        <div class="alert-icon">
+          ⚠️
+        </div>
+        <div class="alert-content">
+          <h3>{{ alert.productName }}</h3>
+          <p>Current stock: {{ alert.currentStock }} (Min: {{ alert.minStock }})</p>
+          <span class="alert-type">{{ alert.alertType.replace('_', ' ').toUpperCase() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search products..."
+          (input)="onSearchChange($event)"
+          class="search-input">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="filter-controls">
+        <select
+          (change)="onStatusChange($any($event.target).value)"
+          class="filter-select">
+          <option *ngFor="let status of stockStatuses" [value]="status">
+            {{ status.replace('_', ' ').toUpperCase() }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Operations -->
+  <div class="batch-operations" *ngIf="selectedItems.length > 0">
+    <div class="batch-info">
+      <span>{{ selectedItems.length }} items selected</span>
+      <button class="btn btn-link" (click)="selectedItems = []">Clear selection</button>
+    </div>
+    <div class="batch-controls">
+      <select [(ngModel)]="batchOperation" class="batch-select">
+        <option value="">Choose operation...</option>
+        <option value="add">Add stock</option>
+        <option value="remove">Remove stock</option>
+        <option value="set">Set stock level</option>
+      </select>
+      <input
+        *ngIf="batchOperation"
+        type="number"
+        [(ngModel)]="batchQuantity"
+        class="batch-input"
+        placeholder="Quantity"
+        min="0">
+      <button
+        *ngIf="batchOperation && batchQuantity > 0"
+        class="btn btn-primary"
+        (click)="performBatchOperation()">
+        Apply to Selected
+      </button>
+    </div>
+  </div>
+
+  <!-- Stock Items Table -->
+  <div class="stock-table-container">
+    <div *ngIf="isLoading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading stock data...</p>
+    </div>
+
+    <div *ngIf="!isLoading && filteredStockItems.length === 0" class="no-data">
+      <p>No stock items found matching your criteria.</p>
+    </div>
+
+    <table *ngIf="!isLoading && filteredStockItems.length > 0" class="stock-table">
+      <thead>
+        <tr>
+          <th>
+            <input
+              type="checkbox"
+              [checked]="selectedItems.length === filteredStockItems.length && filteredStockItems.length > 0"
+              (change)="selectAllItems()"
+              class="checkbox">
+          </th>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Current Stock</th>
+          <th>Min/Max Stock</th>
+          <th>Status</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of filteredStockItems" class="stock-row">
+          <td>
+            <input
+              type="checkbox"
+              [checked]="selectedItems.includes(item.id)"
+              (change)="toggleItemSelection(item.id)"
+              class="checkbox">
+          </td>
+          <td class="product-cell">
+            <div class="product-info">
+              <img [src]="item.image" [alt]="item.name" class="product-image">
+              <div class="product-details">
+                <h4>{{ item.name }}</h4>
+                <p>{{ item.sizes.join(', ') }} • {{ item.colors.join(', ') }}</p>
+              </div>
+            </div>
+          </td>
+          <td>{{ item.category }}</td>
+          <td class="stock-cell">
+            <div class="stock-display">
+              <span class="stock-number" [ngClass]="getStockStatusBadgeClass(item.stockStatus)">
+                {{ item.currentStock }}
+              </span>
+              <div class="stock-bar">
+                <div
+                  class="stock-fill"
+                  [ngClass]="getStockStatusBadgeClass(item.stockStatus)"
+                  [style.width.%]="(item.currentStock / item.maxStock) * 100">
+                </div>
+              </div>
+            </div>
+          </td>
+          <td class="min-max-cell">
+            <div class="min-max-display">
+              <span class="min-stock">Min: {{ item.minStock }}</span>
+              <span class="max-stock">Max: {{ item.maxStock }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="status-badge" [ngClass]="getStockStatusBadgeClass(item.stockStatus)">
+              {{ getStockStatusText(item.stockStatus) }}
+            </span>
+          </td>
+          <td>{{ item.lastUpdated | date:'shortDate' }}</td>
+          <td>
+            <button class="btn btn-sm btn-primary" (click)="selectStockItem(item)">
+              Adjust Stock
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Stock Adjustment Modal -->
+  <div *ngIf="isEditing && selectedStockItem" class="modal-overlay" (click)="closeEdit()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Adjust Stock - {{ selectedStockItem.name }}</h2>
+        <button class="close-btn" (click)="closeEdit()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="current-stock-info">
+          <div class="stock-current">
+            <span class="label">Current Stock:</span>
+            <span class="value">{{ selectedStockItem.currentStock }}</span>
+          </div>
+          <div class="stock-range">
+            <span class="label">Stock Range:</span>
+            <span class="value">{{ selectedStockItem.minStock }} - {{ selectedStockItem.maxStock }}</span>
+          </div>
+          <div class="stock-status">
+            <span class="label">Status:</span>
+            <span class="status-badge" [ngClass]="getStockStatusBadgeClass(selectedStockItem.stockStatus)">
+              {{ getStockStatusText(selectedStockItem.stockStatus) }}
+            </span>
+          </div>
+        </div>
+
+        <form class="adjustment-form">
+          <div class="form-group">
+            <label>Adjustment Type</label>
+            <select [(ngModel)]="adjustmentForm.action" name="action" class="form-select">
+              <option value="added">Add Stock</option>
+              <option value="removed">Remove Stock</option>
+              <option value="adjusted">Set Stock Level</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Quantity</label>
+            <input
+              type="number"
+              [(ngModel)]="adjustmentForm.quantity"
+              name="quantity"
+              class="form-input"
+              placeholder="Enter quantity"
+              min="1">
+          </div>
+
+          <div class="form-group">
+            <label>Reason</label>
+            <textarea
+              [(ngModel)]="adjustmentForm.reason"
+              name="reason"
+              class="form-textarea"
+              rows="3"
+              placeholder="Enter reason for adjustment"></textarea>
+          </div>
+
+          <div class="preview-section" *ngIf="adjustmentForm.quantity > 0">
+            <h4>Preview</h4>
+            <div class="preview-calculation">
+              <div class="calculation-row">
+                <span>Current Stock:</span>
+                <span>{{ selectedStockItem.currentStock }}</span>
+              </div>
+              <div class="calculation-row">
+                <span>{{ adjustmentForm.action === 'added' ? '+' : adjustmentForm.action === 'removed' ? '-' : '→' }}</span>
+                <span>{{ adjustmentForm.quantity }}</span>
+              </div>
+              <div class="calculation-row total">
+                <span>New Stock:</span>
+                <span>
+                  {{ adjustmentForm.action === 'added' ? selectedStockItem.currentStock + adjustmentForm.quantity :
+                     adjustmentForm.action === 'removed' ? selectedStockItem.currentStock - adjustmentForm.quantity :
+                     adjustmentForm.quantity }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="stock-history" *ngIf="selectedStockItem.stockHistory.length > 0">
+          <h4>Recent History</h4>
+          <div class="history-list">
+            <div *ngFor="let entry of selectedStockItem.stockHistory.slice(-5)" class="history-item">
+              <div class="history-date">{{ entry.date | date:'shortDate' }}</div>
+              <div class="history-action">
+                <span class="action-badge" [ngClass]="entry.action">{{ entry.action }}</span>
+                <span class="quantity">{{ entry.quantity }}</span>
+              </div>
+              <div class="history-reason">{{ entry.reason }}</div>
+              <div class="history-change">
+                {{ entry.previousStock }} → {{ entry.newStock }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeEdit()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveStockAdjustment()" [disabled]="isLoading || !adjustmentForm.reason || adjustmentForm.quantity <= 0">
+          <span *ngIf="!isLoading">Save Adjustment</span>
+          <span *ngIf="isLoading">Saving...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

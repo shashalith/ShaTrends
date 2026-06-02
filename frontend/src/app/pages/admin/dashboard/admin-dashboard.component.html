@@ -1,0 +1,139 @@
+<div class="admin-layout">
+  <!-- Main Content Area -->
+  <main class="admin-main">
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="header-left">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="greeting">Good {{ greeting() }!</p>
+      </div>
+      <div class="header-right">
+        <button class="logout-btn" (click)="logout()">
+          <span class="logout-icon">🚪</span>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Stats Grid -->
+    <div class="dashboard-grid">
+      <!-- Total Products Card -->
+      <div class="stat-card">
+        <div class="stat-icon products-icon">📦</div>
+        <div class="stat-content">
+          <h3>{{ (adminStats$ | async)?.totalProducts || 0 }}</h3>
+          <p>Total Products</p>
+          <span class="stat-change positive">+12% this month</span>
+        </div>
+      </div>
+
+      <!-- Total Orders Card -->
+      <div class="stat-card">
+        <div class="stat-icon orders-icon">📋</div>
+        <div class="stat-content">
+          <h3>{{ (adminStats$ | async)?.totalOrders || 0 }}</h3>
+          <p>Total Orders</p>
+          <span class="stat-change positive">+8% this month</span>
+        </div>
+      </div>
+
+      <!-- Total Users Card -->
+      <div class="stat-card">
+        <div class="stat-icon users-icon">👥</div>
+        <div class="stat-content">
+          <h3>{{ (adminStats$ | async)?.totalUsers || 0 }}</h3>
+          <p>Total Users</p>
+          <span class="stat-change positive">+15% this month</span>
+        </div>
+      </div>
+
+      <!-- Total Revenue Card -->
+      <div class="stat-card revenue-card">
+        <div class="stat-icon revenue-icon">💰</div>
+        <div class="stat-content">
+          <h3>₹{{ (adminStats$ | async)?.totalRevenue || 0 }}</h3>
+          <p>Total Revenue</p>
+          <span class="stat-change positive">+22% this month</span>
+        </div>
+      </div>
+
+      <!-- Pending Orders Card -->
+      <div class="stat-card warning-card">
+        <div class="stat-icon pending-icon">⏰</div>
+        <div class="stat-content">
+          <h3>{{ (adminStats$ | async)?.pendingOrders || 0 }}</h3>
+          <p>Pending Orders</p>
+          <span class="stat-change neutral">0% change</span>
+        </div>
+      </div>
+
+      <!-- Low Stock Alert Card -->
+      <div class="stat-card danger-card">
+        <div class="stat-icon alert-icon">⚠️</div>
+        <div class="stat-content">
+          <h3>{{ (adminStats$ | async)?.lowStockProducts || 0 }}</h3>
+          <p>Low Stock Products</p>
+          <span class="stat-change negative">+3 new alerts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <section class="recent-orders">
+      <h2 class="section-title">Recent Orders</h2>
+      <div class="table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of (adminStats$ | async)?.recentOrders || []">
+              <td class="order-number">{{ order.orderNumber }}</td>
+              <td class="customer-info">
+                <div class="customer-name">{{ order.customerName }}</div>
+                <div class="customer-email">{{ order.customerEmail }}</div>
+              </td>
+              <td class="order-items">
+                <div *ngFor="let item of order.items" class="order-item">
+                  <img [src]="item.productImage" [alt]="item.productName" class="item-image">
+                  <div class="item-details">
+                    <div class="item-name">{{ item.productName }}</div>
+                    <div class="item-variant">{{ item.quantity }}x {{ item.size || 'One Size' }}</div>
+                  </div>
+                  <div class="item-price">₹{{ item.price }}</div>
+                </div>
+              </td>
+              <td class="order-total">₹{{ order.totalAmount }}</td>
+              <td class="order-status">
+                <span class="status-badge" [ngClass]="getStatusClass(order.status)">{{ getStatusText(order.status) }}</span>
+              </td>
+              <td class="order-date">{{ order.createdAt | date:'shortDate' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Top Products -->
+    <section class="top-products">
+      <h2 class="section-title">Top Products</h2>
+      <div class="products-grid">
+        <div *ngFor="let product of (adminStats$ | async)?.topProducts || []" class="top-product-card">
+          <img [src]="product.image" [alt]="product.name" class="top-product-image">
+          <div class="top-product-info">
+            <h4>{{ product.name }}</h4>
+            <p class="top-product-price">₹{{ product.price }}</p>
+            <p class="top-product-stock">Stock: {{ product.stock }} units</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

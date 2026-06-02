@@ -1,0 +1,96 @@
+<div class="admin-layout">
+  <!-- Admin Sidebar -->
+  <aside class="admin-sidebar" [class.collapsed]="!isMenuOpen">
+    <div class="sidebar-header">
+      <div class="logo">
+        <h2>Admin Panel</h2>
+      </div>
+      <button class="sidebar-toggle" (click)="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li class="nav-item">
+          <a routerLink="/admin" routerLinkActive="active-link" class="nav-link">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/admin/products" routerLinkActive="active-link" class="nav-link">
+            <span class="nav-icon">📦</span>
+            <span class="nav-text">Products</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/admin/orders" routerLinkActive="active-link" class="nav-link">
+            <span class="nav-icon">📋</span>
+            <span class="nav-text">Orders</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/admin/customers" routerLinkActive="active-link" class="nav-link">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Customers</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/admin/stock" routerLinkActive="active-link" class="nav-link">
+            <span class="nav-icon">📦</span>
+            <span class="nav-text">Stock</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/admin/delivery" routerLinkActive="active-link" class="nav-link">
+            <span class="nav-icon">🚚</span>
+            <span class="nav-text">Delivery</span>
+          </a>
+        </li>
+        <li class="nav-item logout-item">
+          <button class="nav-link logout-link" (click)="logout()">
+            <span class="nav-icon">🚪</span>
+            <span class="nav-text">Logout</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="admin-main">
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-toggle" (click)="toggleMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="breadcrumb">
+          <a routerLink="/admin" class="breadcrumb-link">Dashboard</a>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-current">{{ getCurrentPageTitle() }}</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="user-info">
+          <span class="greeting">{{ greeting }}!</span>
+          <span class="user-name">{{ (currentUser$ | async)?.firstName || 'Admin' }}</span>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+          <span class="logout-icon">🚪</span>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

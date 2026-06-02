@@ -1,0 +1,262 @@
+<div class="product-management">
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search products..."
+          (input)="onSearchChange($event)"
+          class="search-input">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="filter-controls">
+        <select
+          (change)="onCategoryChange($any($event.target).value)"
+          class="filter-select">
+          <option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+
+        <select
+          (change)="onSortChange($event)"
+          class="filter-select">
+          <option value="name">Sort by Name</option>
+          <option value="price">Sort by Price</option>
+          <option value="category">Sort by Category</option>
+          <option value="rating">Sort by Rating</option>
+        </select>
+
+        <button
+          (click)="onSortOrderToggle()"
+          class="sort-toggle">
+          {{ sortOrder === 'asc' ? '↑' : '↓' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-container">
+    <div *ngIf="isLoading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+
+    <div *ngIf="!isLoading && filteredProducts.length === 0" class="no-products">
+      <p>No products found matching your criteria.</p>
+    </div>
+
+    <div *ngIf="!isLoading" class="products-grid">
+      <div *ngFor="let product of filteredProducts" class="product-card">
+        <div class="product-image">
+          <img [src]="product.image" [alt]="product.name">
+          <div class="product-overlay">
+            <button class="overlay-btn edit-btn" (click)="selectProduct(product)">
+              ✏️ Edit
+            </button>
+            <button class="overlay-btn delete-btn" (click)="deleteProduct(product)">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="product-info">
+          <h3 class="product-name">{{ product.name }}</h3>
+          <p class="product-category">{{ product.category }}</p>
+          <p class="product-price">₹{{ product.price }}</p>
+          <div class="product-meta">
+            <span class="rating">⭐ {{ product.rating }}</span>
+            <span class="reviews">({{ product.reviews }} reviews)</span>
+          </div>
+          <div class="product-variants">
+            <div class="sizes">
+              <span class="variant-label">Sizes:</span>
+              <span class="variant-list">{{ product.sizes.join(', ') }}</span>
+            </div>
+            <div class="colors">
+              <span class="variant-label">Colors:</span>
+              <span class="variant-list">{{ product.colors.join(', ') }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Edit Modal -->
+  <div *ngIf="isEditing" class="modal-overlay" (click)="cancelEdit()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ selectedProduct ? 'Edit Product' : 'Add New Product' }}</h2>
+        <button class="close-btn" (click)="cancelEdit()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <form class="product-form">
+          <!-- Basic Information -->
+          <div class="form-section">
+            <h3>Basic Information</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Product Name *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="productForm.name"
+                  name="name"
+                  class="form-input"
+                  placeholder="Enter product name">
+              </div>
+
+              <div class="form-group">
+                <label>Price *</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.price"
+                  name="price"
+                  class="form-input"
+                  placeholder="0.00"
+                  min="0">
+              </div>
+
+              <div class="form-group">
+                <label>Category *</label>
+                <select
+                  [(ngModel)]="productForm.category"
+                  name="category"
+                  class="form-select">
+                  <option value="Men">Men</option>
+                  <option value="Women">Women</option>
+                  <option value="Kids">Kids</option>
+                  <option value="Accessories">Accessories</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Stock Quantity *</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.stock"
+                  name="stock"
+                  class="form-input"
+                  placeholder="0"
+                  min="0">
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Description *</label>
+              <textarea
+                [(ngModel)]="productForm.description"
+                name="description"
+                class="form-textarea"
+                rows="3"
+                placeholder="Enter product description"></textarea>
+            </div>
+          </div>
+
+          <!-- Product Images -->
+          <div class="form-section">
+            <h3>Product Images</h3>
+            <div class="image-upload-section">
+              <div class="main-image-upload">
+                <label>Main Image *</label>
+                <div class="upload-area" [class.has-image]="productForm.image">
+                  <input
+                    type="file"
+                    (change)="onImageUpload($event)"
+                    accept="image/*"
+                    class="file-input">
+                  <div *ngIf="!productForm.image" class="upload-placeholder">
+                    <span class="upload-icon">📷</span>
+                    <p>Click to upload main image</p>
+                  </div>
+                  <img *ngIf="productForm.image" [src]="productForm.image" class="uploaded-image">
+                </div>
+              </div>
+
+              <div class="related-images-upload">
+                <label>Additional Images</label>
+                <div class="related-images-grid">
+                  <div *ngFor="let image of productForm.relatedImages; let i = index" class="related-image-upload">
+                    <div class="upload-area" [class.has-image]="image">
+                      <input
+                        type="file"
+                        (change)="onRelatedImageUpload($event, i)"
+                        accept="image/*"
+                        class="file-input">
+                      <div *ngIf="!image" class="upload-placeholder small">
+                        <span class="upload-icon">📷</span>
+                      </div>
+                      <img *ngIf="image" [src]="image" class="uploaded-image small">
+                      <button
+                        *ngIf="image"
+                        type="button"
+                        (click)="removeRelatedImage(i)"
+                        class="remove-image-btn">
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    *ngIf="productForm.relatedImages.length < 5"
+                    type="button"
+                    (click)="addRelatedImage()"
+                    class="add-image-btn">
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Variants -->
+          <div class="form-section">
+            <h3>Product Variants</h3>
+            <div class="variants-grid">
+              <div class="variant-group">
+                <label>Sizes</label>
+                <div class="checkbox-group">
+                  <label *ngFor="let size of ['XS', 'S', 'M', 'L', 'XL', 'XXL']" class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      [value]="size"
+                      [(ngModel)]="productForm.sizes"
+                      name="sizes">
+                    <span class="checkmark"></span>
+                    {{ size }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="variant-group">
+                <label>Colors</label>
+                <div class="checkbox-group">
+                  <label *ngFor="let color of ['Black', 'White', 'Blue', 'Red', 'Green', 'Yellow', 'Gray', 'Navy']" class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      [value]="color"
+                      [(ngModel)]="productForm.colors"
+                      name="colors">
+                    <span class="checkmark"></span>
+                    {{ color }}
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveProduct()" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Save Product</span>
+          <span *ngIf="isLoading">Saving...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,291 @@
+.collections-page {
+  min-height: calc(100vh - 120px);
+  background: #f7f8ff;
+  padding: 2rem 0;
+}
+
+.collections-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding: 0 1rem;
+}
+
+.collections-header h1 {
+  font-size: 2.5rem;
+  color: #223056;
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+}
+
+.collections-header p {
+  font-size: 1.1rem;
+  color: #5f6f91;
+  margin: 0;
+}
+
+.collections-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  padding: 0 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.collection-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  padding: 1.5rem;
+}
+
+.collection-card:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+}
+
+.collection-title {
+  margin-bottom: 1.5rem;
+}
+
+.collection-title h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.8rem;
+  color: #223056;
+  font-weight: 700;
+}
+
+.collection-title p {
+  margin: 0;
+  color: #5f6f91;
+  font-size: 0.95rem;
+}
+
+.image-slider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.main-image-container {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 6 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f5f5f5;
+}
+
+.main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.main-image:hover {
+  transform: scale(1.05);
+}
+
+.image-counter {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.slider-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.slider-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.slider-btn:active {
+  transform: scale(0.95);
+}
+
+.thumbnails {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+}
+
+.thumbnail {
+  width: 80px;
+  height: 80px;
+  min-width: 80px;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  cursor: pointer;
+  background-size: cover;
+  background-position: center;
+  transition: all 0.3s ease;
+}
+
+.thumbnail:hover {
+  border-color: #667eea;
+  transform: scale(1.05);
+}
+
+.thumbnail.active {
+  border-color: #667eea;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.5);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .collections-container {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    padding: 0 1.5rem;
+  }
+
+  .collection-card {
+    padding: 1.25rem;
+  }
+
+  .collection-title h2 {
+    font-size: 1.5rem;
+  }
+
+  .slider-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  .thumbnail {
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+  }
+}
+
+/* Small Tablet / Large Phone */
+@media (max-width: 768px) {
+  .collections-page {
+    padding: 1.5rem 0;
+  }
+
+  .collections-header {
+    margin-bottom: 2rem;
+  }
+
+  .collections-header h1 {
+    font-size: 2rem;
+  }
+
+  .collections-header p {
+    font-size: 0.95rem;
+  }
+
+  .collections-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0 1rem;
+  }
+
+  .collection-title h2 {
+    font-size: 1.3rem;
+  }
+
+  .image-slider {
+    gap: 0.75rem;
+  }
+
+  .slider-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+
+  .thumbnail {
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .collections-page {
+    padding: 1rem 0;
+  }
+
+  .collections-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .collections-header p {
+    font-size: 0.85rem;
+  }
+
+  .collections-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 0 0.75rem;
+  }
+
+  .collection-card {
+    padding: 1rem;
+  }
+
+  .collection-title h2 {
+    font-size: 1.1rem;
+  }
+
+  .collection-title p {
+    font-size: 0.85rem;
+  }
+
+  .main-image-container {
+    aspect-ratio: 5 / 4;
+  }
+
+  .image-counter {
+    bottom: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .image-slider {
+    gap: 0.5rem;
+  }
+
+  .slider-btn {
+    width: 35px;
+    height: 35px;
+    font-size: 0.9rem;
+  }
+
+  .thumbnail {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+  }
+}

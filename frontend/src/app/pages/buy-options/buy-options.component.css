@@ -1,0 +1,192 @@
+.buy-options-page {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: #f7f8ff;
+}
+
+.buy-options-card {
+  width: min(100%, 860px);
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(47, 63, 99, 0.12);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.summary-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.summary-header h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #223056;
+}
+
+.summary-subtitle {
+  margin: 0.4rem 0 0;
+  color: #5f6f91;
+}
+
+.back-btn {
+  background: transparent;
+  border: 1px solid #c9d4fb;
+  color: #334aed;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.product-summary {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.summary-image {
+  width: 100%;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.summary-details h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+  color: #1b2559;
+}
+
+.summary-category,
+.summary-price,
+.summary-stock {
+  margin: 0.4rem 0;
+  color: #5f6f91;
+}
+
+.summary-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #334aed;
+}
+
+.summary-stock.low-stock {
+  color: #d97706;
+}
+
+.order-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.option-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.option-block label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334aed;
+}
+
+.option-block select,
+.option-block input {
+  width: 100%;
+  border: 1px solid #d9e1ff;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: #f9fbff;
+  color: #223056;
+}
+
+.buy-options-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.buy-option-btn {
+  border: 1px solid #dbe4ff;
+  background: white;
+  color: #334aed;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.buy-option-btn.active,
+.buy-option-btn:hover {
+  background: #eef2ff;
+  border-color: #334aed;
+  color: #334aed;
+}
+
+.summary-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.confirm-btn,
+.cancel-btn {
+  border: none;
+  padding: 0.9rem 1.2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.confirm-btn {
+  background: linear-gradient(135deg, #334aed 0%, #667eea 100%);
+  color: white;
+}
+
+.cancel-btn {
+  background: #f4f6fe;
+  color: #334aed;
+}
+
+.error-message {
+  color: #d32f2f;
+  font-size: 0.95rem;
+}
+
+.empty-state {
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  .product-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .order-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .buy-options-card {
+    padding: 1.5rem;
+  }
+
+  .summary-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .summary-actions {
+    flex-direction: column;
+  }
+}

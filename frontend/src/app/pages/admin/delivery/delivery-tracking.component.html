@@ -1,0 +1,362 @@
+<div class="delivery-tracking">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" routerLink="/admin">
+        <span class="back-icon">←</span>
+        Back to Dashboard
+      </button>
+      <h1>Delivery Tracking</h1>
+      <p>Monitor and manage package deliveries</p>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-secondary" (click)="exportDeliveryReport()">
+        <span class="btn-icon">📊</span>
+        Export Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Delivery Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon total-icon">📦</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().total }}</h3>
+        <p>Total Deliveries</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon preparing-icon">⚙️</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().preparing }}</h3>
+        <p>Preparing</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon shipped-icon">🚚</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().shipped }}</h3>
+        <p>Shipped</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon transit-icon">📍</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().inTransit }}</h3>
+        <p>In Transit</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon out-for-delivery-icon">🏠</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().outForDelivery }}</h3>
+        <p>Out for Delivery</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon delivered-icon">✅</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().delivered }}</h3>
+        <p>Delivered</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon failed-icon">❌</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().failed }}</h3>
+        <p>Failed</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon returned-icon">🔄</div>
+      <div class="stat-content">
+        <h3>{{ getDeliveryStats().returned }}</h3>
+        <p>Returned</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search deliveries..."
+          (input)="onSearchChange($event)"
+          class="search-input">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="filter-controls">
+        <select [(ngModel)]="selectedStatus" (change)="onStatusChange(selectedStatus)" class="filter-select">
+          <option *ngFor="let status of deliveryStatuses" [value]="status">
+            {{ status === 'All' ? 'All Statuses' : getStatusText(status) }}
+          </option>
+        </select>
+
+        <select [(ngModel)]="selectedCarrier" (change)="onCarrierChange(selectedCarrier)" class="filter-select">
+          <option *ngFor="let carrier of carriers" [value]="carrier">
+            {{ carrier === 'All' ? 'All Carriers' : carrier }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deliveries Table -->
+  <div class="deliveries-table-container">
+    <div *ngIf="isLoading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading deliveries...</p>
+    </div>
+
+    <div *ngIf="!isLoading && filteredDeliveries.length === 0" class="no-data">
+      <p>No deliveries found matching your criteria.</p>
+    </div>
+
+    <table *ngIf="!isLoading && filteredDeliveries.length > 0" class="deliveries-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Carrier</th>
+          <th>Tracking #</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Est. Delivery</th>
+          <th>Location</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let delivery of filteredDeliveries" class="delivery-row">
+          <td class="order-number">
+            {{ delivery.orderNumber }}
+          </td>
+          <td class="customer-info">
+            <div class="customer-details">
+              <div class="customer-name">{{ delivery.customerName }}</div>
+              <div class="customer-email">{{ delivery.customerEmail }}</div>
+              <div class="customer-phone">{{ delivery.customerPhone }}</div>
+            </div>
+          </td>
+          <td class="carrier-info">
+            <div class="carrier-name">{{ delivery.carrier }}</div>
+            <div class="carrier-phone">{{ delivery.carrierInfo.phone }}</div>
+          </td>
+          <td class="tracking-number">
+            <div class="tracking-info">
+              <span class="tracking-num">{{ delivery.trackingNumber }}</span>
+              <button class="track-btn" (click)="openCarrierTracking(delivery.carrierInfo.trackingUrl)">
+                Track
+              </button>
+            </div>
+          </td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusBadgeClass(delivery.status)">
+              {{ getStatusText(delivery.status) }}
+            </span>
+          </td>
+          <td class="progress-cell">
+            <div class="progress-bar">
+              <div
+                class="progress-fill"
+                [ngClass]="getStatusBadgeClass(delivery.status)"
+                [style.width.%]="getDeliveryProgress(delivery.status)">
+              </div>
+            </div>
+            <span class="progress-text">{{ getDeliveryProgress(delivery.status) }}%</span>
+          </td>
+          <td class="delivery-date">
+            <div class="date-info">
+              <div class="estimated-date">{{ delivery.estimatedDelivery | date:'shortDate' }}</div>
+              <div class="days-remaining" [ngClass]="getEstimatedDays(delivery.estimatedDelivery) <= 0 ? 'overdue' : 'on-time'">
+                {{ getEstimatedDays(delivery.estimatedDelivery) > 0 ? getEstimatedDays(delivery.estimatedDelivery) + ' days' : 'Today' }}
+              </div>
+            </div>
+          </td>
+          <td class="location-info">
+            <div class="current-location">{{ delivery.currentLocation }}</div>
+          </td>
+          <td class="delivery-actions">
+            <button class="btn btn-sm btn-primary" (click)="selectDelivery(delivery)">
+              View Details
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tracking Details Modal -->
+  <div *ngIf="isTrackingDetailsOpen && selectedDelivery" class="modal-overlay" (click)="closeTrackingDetails()">
+    <div class="modal-content large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Delivery Details - {{ selectedDelivery.orderNumber }}</h2>
+        <button class="close-btn" (click)="closeTrackingDetails()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tracking-details-grid">
+          <!-- Customer Information -->
+          <div class="detail-section">
+            <h3>Customer Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="label">Name:</span>
+                <span class="value">{{ selectedDelivery.customerName }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Email:</span>
+                <span class="value">{{ selectedDelivery.customerEmail }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Phone:</span>
+                <span class="value">{{ selectedDelivery.customerPhone }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delivery Address -->
+          <div class="detail-section">
+            <h3>Delivery Address</h3>
+            <div class="address-box">
+              {{ selectedDelivery.deliveryAddress }}
+            </div>
+          </div>
+
+          <!-- Carrier Information -->
+          <div class="detail-section">
+            <h3>Carrier Information</h3>
+            <div class="carrier-details">
+              <div class="carrier-logo">
+                <span class="carrier-icon">🚚</span>
+                <div class="carrier-info-text">
+                  <div class="carrier-name">{{ selectedDelivery.carrierInfo.name }}</div>
+                  <div class="carrier-phone">{{ selectedDelivery.carrierInfo.phone }}</div>
+                  <div class="carrier-website">{{ selectedDelivery.carrierInfo.website }}</div>
+                </div>
+              </div>
+              <button class="btn btn-primary" (click)="openCarrierTracking(selectedDelivery.carrierInfo.trackingUrl)">
+                Track on Carrier Website
+              </button>
+            </div>
+          </div>
+
+          <!-- Current Status -->
+          <div class="detail-section">
+            <h3>Current Status</h3>
+            <div class="status-display">
+              <div class="status-badge large" [ngClass]="getStatusBadgeClass(selectedDelivery.status)">
+                {{ getStatusText(selectedDelivery.status) }}
+              </div>
+              <div class="progress-display">
+                <div class="progress-bar large">
+                  <div
+                    class="progress-fill"
+                    [ngClass]="getStatusBadgeClass(selectedDelivery.status)"
+                    [style.width.%]="getDeliveryProgress(selectedDelivery.status)">
+                  </div>
+                </div>
+                <span class="progress-text">{{ getDeliveryProgress(selectedDelivery.status) }}% Complete</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tracking Information -->
+          <div class="detail-section">
+            <h3>Tracking Information</h3>
+            <div class="tracking-info-section">
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="label">Tracking Number:</span>
+                  <span class="value tracking-number">{{ selectedDelivery.trackingNumber }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Current Location:</span>
+                  <span class="value">{{ selectedDelivery.currentLocation }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Estimated Delivery:</span>
+                  <span class="value">{{ selectedDelivery.estimatedDelivery | date:'fullDate' }}</span>
+                </div>
+                <div class="info-item" *ngIf="selectedDelivery.actualDelivery">
+                  <span class="label">Actual Delivery:</span>
+                  <span class="value">{{ selectedDelivery.actualDelivery | date:'fullDate' }}</span>
+                </div>
+              </div>
+              <div class="info-item full-width">
+                <span class="label">Notes:</span>
+                <span class="value">{{ selectedDelivery.notes || 'No additional notes' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Update Form -->
+          <div class="detail-section full-width">
+            <h3>Update Status</h3>
+            <form class="status-update-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Status</label>
+                  <select [(ngModel)]="trackingForm.status" name="status" class="form-select">
+                    <option value="preparing">Preparing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="out_for_delivery">Out for Delivery</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="failed">Failed</option>
+                    <option value="returned">Returned</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Current Location</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="trackingForm.currentLocation"
+                    name="currentLocation"
+                    class="form-input"
+                    placeholder="Enter current location">
+                </div>
+
+                <div class="form-group">
+                  <label>Estimated Delivery</label>
+                  <input
+                    type="datetime-local"
+                    [(ngModel)]="trackingForm.estimatedDelivery"
+                    name="estimatedDelivery"
+                    class="form-input">
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Notes</label>
+                <textarea
+                  [(ngModel)]="trackingForm.notes"
+                  name="notes"
+                  class="form-textarea"
+                  rows="3"
+                  placeholder="Enter notes about this delivery"></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" (click)="closeTrackingDetails()">Cancel</button>
+                <button type="button" class="btn btn-primary" (click)="updateDeliveryStatus()" [disabled]="isLoading">
+                  <span *ngIf="!isLoading">Update Status</span>
+                  <span *ngIf="isLoading">Updating...</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeTrackingDetails()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
